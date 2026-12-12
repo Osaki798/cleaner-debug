@@ -1,9 +1,5 @@
 # 🧹 Cleaner Debug
 
-![Platform](https://shields.io)
-![Language](https://shields.io)
-![Build](https://shields.io)
-
 **Cleaner Debug** — это Android-приложение для оптимизации работы устройства, очистки кэша и управления памятью. В данном репозитории размещена распакованная debug-сборка проекта для анализа и тестирования.
 
 ---
