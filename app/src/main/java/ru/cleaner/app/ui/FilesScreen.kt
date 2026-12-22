@@ -82,7 +82,7 @@ fun FilesScreen(viewModel: StorageViewModel = viewModel()) {
     ) {
         ScreenHeader(
             title = "Файлы",
-            subtitle = "Копии, большие файлы и мусор. Удаляем только то, что вы отметили.",
+            subtitle = "Только общая память пользователя. Android/data и установленные приложения не сканируем и не трогаем.",
         )
 
         if (!hasAccess) {
@@ -165,7 +165,7 @@ private fun FilesActions(
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         OutlinedButton(onClick = onRescan, enabled = !busy, modifier = Modifier.weight(1f)) {
-            Text("Глубокая очистка", maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text("Обновить список", maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         Button(
             onClick = onDelete,
@@ -219,7 +219,7 @@ private fun ColumnScope.FilesList(
                 )
             }
 
-            item { SectionTitle("Мусор и кэш", "Временные файлы, кэш миниатюр и пустые папки.") }
+            item { SectionTitle("Быстрая очистка", "Временные файлы, установочные APK и пустые папки. Выбранное можно проверить перед удалением.") }
             if (result.junk.isEmpty()) item { EmptyNote("Мусора не нашли.") }
             items(
                 items = result.junk,

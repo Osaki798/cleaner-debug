@@ -13,6 +13,8 @@ import androidx.compose.material.icons.outlined.CleaningServices
 import androidx.compose.material.icons.outlined.Contacts
 import androidx.compose.material.icons.outlined.Folder
 import androidx.compose.material.icons.outlined.PhotoLibrary
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilterChip
@@ -38,22 +40,16 @@ fun HomeScreen(
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         ScreenHeader(title = "Чистильщик", subtitle = "Порядок в контактах, файлах и галерее")
-        HeroCard()
+        HeroCard(onQuickClean = { onOpen(CleanerTab.FILES) })
         SectionCard(
             title = "Контакты",
-            description = "Дубликаты по номеру и почте. Объединим их в одну карточку.",
+            description = "Проверьте повторяющиеся номера и адреса почты перед объединением.",
             icon = Icons.Outlined.Contacts,
             onClick = { onOpen(CleanerTab.CONTACTS) },
         )
         SectionCard(
-            title = "Глубокая очистка",
-            description = "Копии, кэш миниатюр, установочные APK и пустые папки. Удаляем только после подтверждения.",
-            icon = Icons.Outlined.CleaningServices,
-            onClick = { onOpen(CleanerTab.FILES) },
-        )
-        SectionCard(
             title = "Файлы",
-            description = "Одинаковые файлы и большие файлы, которые можно удалить.",
+            description = "Дубликаты, крупные файлы и временные элементы — только в общей памяти.",
             icon = Icons.Outlined.Folder,
             onClick = { onOpen(CleanerTab.FILES) },
         )
@@ -68,14 +64,14 @@ fun HomeScreen(
 }
 
 @Composable
-private fun HeroCard() {
+private fun HeroCard(onQuickClean: () -> Unit) {
     Card(
         modifier = Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primary),
     ) {
         Column(
             modifier = Modifier.padding(24.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
             Icon(
                 imageVector = Icons.Outlined.CleaningServices,
@@ -83,15 +79,24 @@ private fun HeroCard() {
                 tint = MaterialTheme.colorScheme.onPrimary,
             )
             Text(
-                text = "Наведём порядок в телефоне",
+                text = "Порядок без риска",
                 style = MaterialTheme.typography.headlineSmall,
                 color = MaterialTheme.colorScheme.onPrimary,
             )
             Text(
-                text = "Всё считается на телефоне. Ничего не уходит на сервер, а удаление подтверждаете вы.",
+                text = "Установленные приложения и их данные не трогаем. Файлы удаляются только после вашей проверки и подтверждения.",
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onPrimary,
             )
+            Button(
+                onClick = onQuickClean,
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = MaterialTheme.colorScheme.onPrimary,
+                    contentColor = MaterialTheme.colorScheme.primary,
+                ),
+            ) {
+                Text("Быстрая очистка")
+            }
         }
     }
 }

@@ -1,14 +1,18 @@
 package ru.cleaner.app.viewmodel
 
 import android.app.Application
+import android.os.SystemClock
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlin.coroutines.coroutineContext
 import ru.cleaner.app.data.StorageCleaner
 import ru.cleaner.app.data.StorageScan
 import ru.cleaner.app.ui.toReadableSize
@@ -57,7 +61,18 @@ class StorageViewModel(application: Application) : AndroidViewModel(application)
     }
 
     private suspend fun rescan(): StorageScan = withContext(Dispatchers.IO) {
-        cleaner.scan { text -> viewModelScope.launch { state = state.copy(progress = text) } }
+        val scanContext = coroutineContext
+        var lastProgressUpdateAt = 0L
+        cleaner.scan(
+            onProgress = { text ->
+                val now = SystemClock.elapsedRealtime()
+                if (now - lastProgressUpdateAt >= 250L) {
+                    lastProgressUpdateAt = now
+                    viewModelScope.launch { state = state.copy(progress = text) }
+                }
+            },
+            checkCancelled = { scanContext.ensureActive() },
+        )
     }
 
     private fun runBusy(errorMessage: String, block: suspend () -> Unit) {
@@ -65,6 +80,8 @@ class StorageViewModel(application: Application) : AndroidViewModel(application)
             state = state.copy(isBusy = true, message = null)
             try {
                 block()
+            } catch (error: CancellationException) {
+                throw error
             } catch (error: Exception) {
                 state = state.copy(message = "$errorMessage: ${error.localizedMessage ?: "неизвестная ошибка"}")
             } finally {

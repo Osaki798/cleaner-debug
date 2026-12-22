@@ -16,6 +16,8 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Semaphore
+import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withContext
 import ru.cleaner.app.data.MediaFilter
 import ru.cleaner.app.data.MediaItem
@@ -48,7 +50,9 @@ class GalleryViewModel(application: Application) : AndroidViewModel(application)
 
     private val appContext: Context = application
     private val resolver: ContentResolver = application.contentResolver
-    private val thumbnails = MediaThumbnails(lowEndDevice = application.isLowEndDevice())
+    private val lowEndDevice = application.isLowEndDevice()
+    private val thumbnails = MediaThumbnails(lowEndDevice = lowEndDevice)
+    private val thumbnailSlots = Semaphore(if (lowEndDevice) 2 else 4)
     private var pendingUris: List<Uri> = emptyList()
     private var deletedCount = 0
 
@@ -66,8 +70,8 @@ class GalleryViewModel(application: Application) : AndroidViewModel(application)
         )
     }
 
-    suspend fun thumbnail(item: MediaItem): Bitmap? = withContext(Dispatchers.IO) {
-        thumbnails.load(resolver, item)
+    suspend fun thumbnail(item: MediaItem): Bitmap? = thumbnailSlots.withPermit {
+        withContext(Dispatchers.IO) { thumbnails.load(resolver, item) }
     }
 
     fun toggleSelection(key: String) {
